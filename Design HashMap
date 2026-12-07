@@ -1,0 +1,47 @@
+class MyHashMap {
+    private static class Node {
+        int key, val;
+        Node next;
+        Node(int key, int val) { this.key = key; this.val = val; }
+    }
+
+    private static final int SIZE = 1009;
+    private final Node[] buckets = new Node[SIZE];
+
+    private int hash(int key) { return key % SIZE; }
+
+    public void put(int key, int value) {
+        int idx = hash(key);
+        Node cur = buckets[idx];
+        if (cur == null) {
+            buckets[idx] = new Node(key, value);
+            return;
+        }
+        while (true) {
+            if (cur.key == key) { cur.val = value; return; }
+            if (cur.next == null) break;
+            cur = cur.next;
+        }
+        cur.next = new Node(key, value);
+    }
+
+    public int get(int key) {
+        Node cur = buckets[hash(key)];
+        while (cur != null) {
+            if (cur.key == key) return cur.val;
+            cur = cur.next;
+        }
+        return -1;
+    }
+
+    public void remove(int key) {
+        int idx = hash(key);
+        Node cur = buckets[idx];
+        if (cur == null) return;
+        if (cur.key == key) { buckets[idx] = cur.next; return; }
+        while (cur.next != null) {
+            if (cur.next.key == key) { cur.next = cur.next.next; return; }
+            cur = cur.next;
+        }
+    }
+}
