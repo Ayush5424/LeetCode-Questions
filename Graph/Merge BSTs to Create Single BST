@@ -1,0 +1,35 @@
+class Solution {
+    private final Map<Integer, TreeNode> roots = new HashMap<>();
+
+    public TreeNode canMerge(List<TreeNode> trees) {
+        Set<Integer> leaves = new HashSet<>();
+        for (TreeNode t : trees) {
+            roots.put(t.val, t);
+            if (t.left != null) leaves.add(t.left.val);
+            if (t.right != null) leaves.add(t.right.val);
+        }
+
+        for (TreeNode t : trees) {
+            if (!leaves.contains(t.val)) {
+                roots.remove(t.val);
+                boolean valid = dfs(t, 0, Integer.MAX_VALUE);
+                return valid && roots.isEmpty() ? t : null;
+            }
+        }
+        return null;
+    }
+
+    private boolean dfs(TreeNode node, int lo, int hi) {
+        if (node == null) return true;
+        if (node.val <= lo || node.val >= hi) return false;
+
+        if (node.left == null && node.right == null) {
+            TreeNode sub = roots.remove(node.val); // each tree is used only once
+            if (sub != null) {
+                node.left = sub.left;
+                node.right = sub.right;
+            }
+        }
+        return dfs(node.left, lo, node.val) && dfs(node.right, node.val, hi);
+    }
+}
